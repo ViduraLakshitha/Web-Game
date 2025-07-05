@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ninja Runner Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="body" onkeydown="keyCheck(event);">
+
+    <div class="game-ui">
+        <div id="score" class="score">Score: 0</div>
+        <div id="highScore" class="high-score">High Score: 0</div>
+    </div>
+
+    <div class="background" id="background">
+        <img src="resources/1.png" alt="character" class="ninja" id="ninja">
+    </div>
+    
+    <div class="instructions">
+        <h3>Controls:</h3>
+        <p><strong>Enter</strong> - Start Game & Run</p>
+        <p><strong>Space</strong> - Jump (when game is running)</p>
+        <p><strong>X</strong> - Attack (when game is running)</p>
+        <p><strong>Arrow Keys</strong> - Move Left/Right</p>
+        <p style="color: #FFD700; margin-top: 10px;"><strong>Press Enter to start!</strong></p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
