@@ -15,6 +15,8 @@ let jumpImgNum = 1;
 let attackAnimationNum = 0;
 let attackImgNum = 0;
 let ninjaMarginTop = 400;
+let groundOffset = 0;
+let ninjaBaseBottom = 0;
 
 // Game state
 let isJumping = false;
@@ -22,6 +24,24 @@ let isAttacking = false;
 let isRunning = false;
 let ninjaX = 50;
 let ninjaY = 400;
+
+function getNinjaHeight() {
+    return ninja ? ninja.getBoundingClientRect().height : 180;
+}
+
+function getGroundBottom() {
+    const gameArea = document.getElementById('background');
+    return Math.max(12, Math.round((gameArea ? gameArea.clientHeight : window.innerHeight) * 0.08));
+}
+
+function positionNinja() {
+    if (!ninja) return;
+    const area = document.getElementById('background');
+    const maxX = Math.max(0, (area ? area.clientWidth : window.innerWidth) - ninja.offsetWidth);
+    ninjaX = Math.max(0, Math.min(ninjaX, maxX));
+    ninja.style.left = ninjaX + 'px';
+    ninja.style.bottom = (ninjaBaseBottom + groundOffset) + 'px';
+}
 
 // Obstacles
 let obstacles = [];
@@ -68,9 +88,11 @@ function resetGameState() {
     gameRunning = true;
     gameStarted = false;
     score = 0;
-    ninjaX = 50;
-    ninjaY = 400;
-    ninjaMarginTop = 400;
+    ninjaX = Math.min(50, Math.max(0, window.innerWidth * 0.04));
+    ninjaY = 0;
+    ninjaMarginTop = 0;
+    groundOffset = 0;
+    ninjaBaseBottom = getGroundBottom();
     backgroundImgPositionX = 0;
     isRunning = false;
     isJumping = false;
@@ -105,8 +127,7 @@ jumpAnimationNum = 0;
     powerUps = [];
     
     // Reset ninja position and appearance
-    ninja.style.marginLeft = ninjaX + 'px';
-    ninja.style.marginTop = ninjaMarginTop + 'px';
+    positionNinja();
     ninja.style.border = 'none';
     
     // Reset background
@@ -152,16 +173,13 @@ function jumpAnimation() {
     jumpImgNum = jumpImgNum + 1;
 
     if (jumpImgNum <= 6) {
-        ninjaMarginTop = ninjaMarginTop - 50;
-        ninja.style.marginTop = ninjaMarginTop + "px";
-        ninjaY = ninjaMarginTop;
+        groundOffset += Math.max(18, getNinjaHeight() * 0.19);
     }
 
     if (jumpImgNum >= 7) {
-        ninjaMarginTop = ninjaMarginTop + 50;
-        ninja.style.marginTop = ninjaMarginTop + "px";
-        ninjaY = ninjaMarginTop;
+        groundOffset -= Math.max(18, getNinjaHeight() * 0.19);
     }
+    positionNinja();
 
     if (jumpImgNum == 11) {
         jumpImgNum = 1;
@@ -220,7 +238,7 @@ function attackAnimationStart() {
 // Input handling
 function keyCheck(event) {
     if (!gameRunning) return;
-    
+    if (['ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(event.key)) event.preventDefault();
     let keyCode = event.which;
     
     switch(keyCode) {
@@ -249,15 +267,15 @@ function keyCheck(event) {
             
         case 37: // Left arrow
             if (ninjaX > 0) {
-                ninjaX -= 20;
-                ninja.style.marginLeft = ninjaX + "px";
+                ninjaX -= Math.max(16, window.innerWidth * 0.025);
+                positionNinja();
             }
             break;
             
         case 39: // Right arrow
-            if (ninjaX < window.innerWidth - 250) {
-                ninjaX += 20;
-                ninja.style.marginLeft = ninjaX + "px";
+            if (ninjaX < window.innerWidth - ninja.offsetWidth) {
+                ninjaX += Math.max(16, window.innerWidth * 0.025);
+                positionNinja();
             }
             break;
     }
@@ -290,7 +308,7 @@ function createObstacle() {
     if (obstacles.length === 0 && Math.random() < obstacleSpawnRate) {
         let obstacle = {
             x: window.innerWidth,
-            y: 550,
+            y: document.getElementById('background').clientHeight - getGroundBottom() - 80,
             width: 80,
             height: 80,
             element: null
@@ -387,7 +405,7 @@ function createPowerUp() {
     if (obstacles.length === 0 && powerUps.length === 0 && Math.random() < powerUpSpawnRate) {
         let powerUp = {
             x: window.innerWidth,
-            y: 500,
+            y: document.getElementById('background').clientHeight - getGroundBottom() - 130,
             width: 40,
             height: 40,
             type: 'speed',
@@ -532,3 +550,28 @@ function gameLoop() {
 window.onload = function() {
     initGame();
 }; 
+
+window.addEventListener('resize', function() {
+    ninjaBaseBottom = getGroundBottom();
+    positionNinja();
+    const area = document.getElementById('background');
+    if (area) {
+        obstacles.forEach(function(item) { item.y = area.clientHeight - getGroundBottom() - item.height; if (item.element) item.element.style.top = item.y + 'px'; });
+        powerUps.forEach(function(item) { item.y = area.clientHeight - getGroundBottom() - 130; if (item.element) item.element.style.top = item.y + 'px'; });
+    }
+});
+
+document.querySelectorAll('.touch-controls button').forEach(function(button) {
+    button.addEventListener('pointerdown', function(event) {
+        event.preventDefault();
+        const action = button.dataset.action;
+        if (action === 'start') keyCheck({ which: 13, key: 'Enter', preventDefault: function() {} });
+        else if (action === 'jump') keyCheck({ which: 32, key: ' ', preventDefault: function() {} });
+        else if (action === 'attack') keyCheck({ which: 88, key: 'x', preventDefault: function() {} });
+        else if (action === 'left' || action === 'right') {
+            const amount = Math.max(24, window.innerWidth * 0.08) * (action === 'left' ? -1 : 1);
+            ninjaX += amount;
+            positionNinja();
+        }
+    });
+});
