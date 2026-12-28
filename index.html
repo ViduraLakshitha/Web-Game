@@ -10,8 +10,15 @@
 
     <div class="game-ui">
         <div id="score" class="score">Score: 0</div>
-        <div id="highScore" class="high-score">High Score: 0</div>
+        <div id="lives" class="stat-pill">Lives: ♥ ♥ ♥</div>
+        <div id="coins" class="stat-pill">Coins: 0</div>
+        <div id="level" class="stat-pill">Level 1</div>
+        <div id="mission" class="stat-pill">Mission: collect 8 coins</div>
+        <div class="power-status" id="shieldStatus"><span>Shield</span><div class="power-track"><i></i></div></div>
+        <div class="power-status" id="slowStatus"><span>Slow time</span><div class="power-track"><i></i></div></div>
     </div>
+    <div id="gameNotice" class="game-notice" aria-live="polite"></div>
+    <div class="touch-hint">Swipe ← / → to move · Tap high to jump · Tap low to slide · Double tap to attack</div>
 
     <div class="background" id="background">
         <img src="resources/1.png" alt="character" class="ninja" id="ninja">
@@ -19,19 +26,25 @@
     
     <div class="instructions">
         <h3>Controls:</h3>
-        <p><strong>Enter</strong> - Start Game & Run</p>
+        <p><strong>Enter</strong> - Start / Run</p>
         <p><strong>Space</strong> - Jump (when game is running)</p>
         <p><strong>X</strong> - Attack (when game is running)</p>
+        <p><strong>Collect</strong> - Grab coins for bonus points</p>
         <p><strong>Arrow Keys</strong> - Move Left/Right</p>
+        <p><strong>Down</strong> - Slide under low barriers</p>
+        <p><strong>P</strong> - Pause / Resume</p>
         <p style="color: #FFD700; margin-top: 10px;"><strong>Press Enter to start!</strong></p>
     </div>
 
-    <div class="touch-controls" aria-label="Touch game controls">
-        <button type="button" data-action="left" aria-label="Move left">◀</button>
-        <button type="button" data-action="start">Run</button>
-        <button type="button" data-action="jump">Jump</button>
-        <button type="button" data-action="attack">Attack</button>
-        <button type="button" data-action="right" aria-label="Move right">▶</button>
+    <div id="startScreen" class="start-screen">
+        <section class="start-card">
+            <p class="eyebrow">NINJA RUNNER</p>
+            <h1>Ready to run?</h1>
+            <p>Jump high barriers, slide under low ones, and collect coins.</p>
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+            <button type="button" id="startButton">Start Game</button>
+        </section>
     </div>
 
     <script src="script.js"></script>
