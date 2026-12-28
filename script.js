@@ -213,18 +213,14 @@ function runAnimationStart() {
 // Jump animation
 function jumpAnimation() {
     jumpImgNum = jumpImgNum + 1;
-
-    if (jumpImgNum <= 6) {
-        groundOffset += Math.max(18, getNinjaHeight() * 0.19);
-    }
-
-    if (jumpImgNum >= 7) {
-        groundOffset -= Math.max(18, getNinjaHeight() * 0.19);
-    }
+    const progress = Math.min(1, (jumpImgNum - 1) / 10);
+    groundOffset = Math.sin(progress * Math.PI) * getNinjaHeight() * 1.5;
     positionNinja();
 
     if (jumpImgNum == 11) {
         jumpImgNum = 1;
+        groundOffset = 0;
+        positionNinja();
         clearInterval(jumpAnimationNum);
         jumpAnimationNum = 0;
         isJumping = false;
@@ -818,7 +814,7 @@ let lastTouchTap = 0;
 const touchGameArea = document.getElementById('background');
 touchGameArea.addEventListener('pointerdown', function(event) {
     if (event.pointerType === 'mouse' || event.target.closest('.game-ui, .instructions, #startScreen, #gameOver')) return;
-    touchStartPoint = { x: event.clientX, y: event.clientY };
+    touchStartPoint = { x: event.clientX, y: event.clientY, startedAt: Date.now() };
     touchGameArea.setPointerCapture(event.pointerId);
     event.preventDefault();
 });
@@ -840,11 +836,11 @@ touchGameArea.addEventListener('pointerup', function(event) {
     } else if (Date.now() - lastTouchTap < 320) {
         attackAnimationStart();
         lastTouchTap = 0;
-    } else if (event.clientY < window.innerHeight * .58) {
-        jumpAnimationStart();
-        lastTouchTap = Date.now();
-    } else {
+    } else if (Date.now() - touchStartPoint.startedAt >= 420) {
         slideAnimationStart();
+        lastTouchTap = 0;
+    } else {
+        jumpAnimationStart();
         lastTouchTap = Date.now();
     }
     touchStartPoint = null;
