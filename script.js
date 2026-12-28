@@ -819,18 +819,28 @@ const touchGameArea = document.getElementById('background');
 touchGameArea.addEventListener('pointerdown', function(event) {
     if (event.pointerType === 'mouse' || event.target.closest('.game-ui, .instructions, #startScreen, #gameOver')) return;
     touchStartPoint = { x: event.clientX, y: event.clientY };
+    touchGameArea.setPointerCapture(event.pointerId);
     event.preventDefault();
 });
 touchGameArea.addEventListener('pointerup', function(event) {
     if (!touchStartPoint) return;
     const dx = event.clientX - touchStartPoint.x;
-    if (Math.abs(dx) > 35) {
-        ninjaX += dx < 0 ? -Math.max(50, window.innerWidth * .12) : Math.max(50, window.innerWidth * .12);
+    const moved = Math.hypot(dx, event.clientY - touchStartPoint.y);
+    if (moved > 28) {
+        touchStartPoint = null;
+        return;
+    }
+    const x = event.clientX / window.innerWidth;
+    if (x < .2) {
+        ninjaX -= Math.max(50, window.innerWidth * .12);
+        positionNinja();
+    } else if (x > .8) {
+        ninjaX += Math.max(50, window.innerWidth * .12);
         positionNinja();
     } else if (Date.now() - lastTouchTap < 320) {
         attackAnimationStart();
         lastTouchTap = 0;
-    } else if (touchStartPoint.y < window.innerHeight * .58) {
+    } else if (event.clientY < window.innerHeight * .58) {
         jumpAnimationStart();
         lastTouchTap = Date.now();
     } else {
