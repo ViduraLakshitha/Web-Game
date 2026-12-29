@@ -10,15 +10,27 @@
 
     <div class="game-ui">
         <div id="score" class="score">Score: 0</div>
+        <div id="highScoreHud" class="stat-pill">Best: 0</div>
         <div id="lives" class="stat-pill">Lives: ♥ ♥ ♥</div>
         <div id="coins" class="stat-pill">Coins: 0</div>
+        <div id="ammo" class="stat-pill">Kunai: 3 / 10</div>
         <div id="level" class="stat-pill">Level 1</div>
         <div id="mission" class="stat-pill">Mission: collect 8 coins</div>
         <div class="power-status" id="shieldStatus"><span>Shield</span><div class="power-track"><i></i></div></div>
         <div class="power-status" id="slowStatus"><span>Slow time</span><div class="power-track"><i></i></div></div>
     </div>
+    <button type="button" id="muteButton" class="mute-button" aria-label="Mute audio">Sound on</button>
     <div id="gameNotice" class="game-notice" aria-live="polite"></div>
-    <div class="touch-hint">Tap left / right edge to move · Tap center to jump · Hold to slide · Double tap to attack</div>
+    <section class="boss-hud" id="bossHud" aria-live="polite">
+        <strong>Boss</strong><div class="boss-health-track"><i id="bossHealthFill"></i></div>
+        <span id="bossWarning"></span>
+    </section>
+    <div class="touch-hint">Tap side edges to move · Tap center to jump · Hold Jump / Glide · Double tap to attack</div>
+    <div class="action-controls" aria-label="Touch actions">
+        <button type="button" id="throwButton">Kunai (K)</button>
+        <button type="button" id="jumpButton">Hold: Jump / Glide</button>
+        <button type="button" id="attackButton">Attack (X)</button>
+    </div>
 
     <div class="background" id="background">
         <img src="resources/1.png" alt="character" class="ninja" id="ninja">
@@ -29,9 +41,11 @@
         <p><strong>Enter</strong> - Start / Run</p>
         <p><strong>Space</strong> - Jump (when game is running)</p>
         <p><strong>X</strong> - Attack (when game is running)</p>
+        <p><strong>K</strong> - Throw kunai</p>
+        <p><strong>Hold Space</strong> - Glide while falling</p>
         <p><strong>Collect</strong> - Grab coins for bonus points</p>
         <p><strong>Arrow Keys</strong> - Move Left/Right</p>
-        <p><strong>Down</strong> - Slide under low barriers</p>
+        <p><strong>Down</strong> - Slide under flying barriers</p>
         <p><strong>P</strong> - Pause / Resume</p>
         <p style="color: #FFD700; margin-top: 10px;"><strong>Press Enter to start!</strong></p>
     </div>
@@ -40,10 +54,24 @@
         <section class="start-card">
             <p class="eyebrow">NINJA RUNNER</p>
             <h1>Ready to run?</h1>
-            <p>Jump high barriers, slide under low ones, and collect coins.</p>
+            <p>Jump ground barriers, slide under flying ones, and collect coins.</p>
+            <p class="record-line">Best score: <strong id="startHighScore">0</strong></p>
+            <div class="shop-panel">
+                <h2>Shop</h2>
+                <p>Wallet: <strong class="wallet-balance">0</strong> coins</p>
+                <p>Extra life: 30 coins · max 2 per run (5 lives total).</p>
+                <p>Longer shield: 25 coins · +5 seconds each · max 2 per run.</p>
+                <button type="button" class="shop-life" onclick="buyShopItem('life')">Buy extra life · 30 coins</button>
+                <button type="button" class="shop-shield" onclick="buyShopItem('shield')">Buy longer shield · 25 coins</button>
+                <p class="shop-feedback" aria-live="polite"></p>
+            </div>
             <label for="difficulty">Difficulty</label>
             <select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
-            <button type="button" id="startButton">Start Game</button>
+            <div id="loadingArea" class="loading-area">
+                <p id="loadingStatus">Loading game assets…</p>
+                <progress id="loadingProgress" max="1" value="0"></progress>
+            </div>
+            <button type="button" id="startButton" disabled>Loading…</button>
         </section>
     </div>
 
